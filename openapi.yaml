@@ -1,0 +1,347 @@
+openapi: 3.0.3
+info:
+    title: Didban agent API
+    version: 1.0.0
+    description:
+        'Use HTTPS and Accept application/json. Limit 240 requests per IP per
+        minute.
+
+        Schemas are additive within v1. New incompatible fields require a new version.
+
+        Retry transient errors with backoff and unchanged result IDs. Never retry revoked
+        credentials.
+
+        Payload limit 65536 bytes. Send UTC RFC3339 timestamps. Rejected is a terminal
+        acknowledgment. Ownership and monitor association are derived from the authenticated
+        agent and the job.
+
+        '
+servers:
+    - url: /api/v1/agents
+security:
+    - bearer: []
+paths:
+    /enroll:
+        post:
+            summary: Exchange a 15-minute invitation bearer once
+            responses:
+                '200':
+                    description: Secret shown once
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - token
+                                properties:
+                                    token:
+                                        type: string
+                                        minLength: 64
+                '401':
+                    $ref: '#/components/responses/Error'
+                '429':
+                    $ref: '#/components/responses/Error'
+                '413':
+                    $ref: '#/components/responses/Error'
+                '415':
+                    $ref: '#/components/responses/Error'
+                '422':
+                    $ref: '#/components/responses/Error'
+    /heartbeat:
+        post:
+            summary: Update last seen time
+            responses:
+                '200':
+                    $ref: '#/components/responses/Identity'
+                '401':
+                    $ref: '#/components/responses/Error'
+                '429':
+                    $ref: '#/components/responses/Error'
+                '413':
+                    $ref: '#/components/responses/Error'
+                '415':
+                    $ref: '#/components/responses/Error'
+                '422':
+                    $ref: '#/components/responses/Error'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                version:
+                                    type: string
+                                    maxLength: 32
+                                hostname:
+                                    type: string
+                                    maxLength: 255
+                                os:
+                                    type: string
+                                    maxLength: 32
+                                architecture:
+                                    type: string
+                                    maxLength: 32
+                                capabilities:
+                                    type: string
+                                    maxLength: 128
+                                workers:
+                                    type: integer
+                                    minimum: 0
+                                    maximum: 32
+                                buffered:
+                                    type: integer
+                                    minimum: 0
+                                    maximum: 1000000
+                                reconnects:
+                                    type: integer
+                                    minimum: 0
+                                    maximum: 2147483647
+    /config:
+        get:
+            summary: Read agent identity and API version
+            responses:
+                '200':
+                    $ref: '#/components/responses/Identity'
+                '401':
+                    $ref: '#/components/responses/Error'
+                '429':
+                    $ref: '#/components/responses/Error'
+    /jobs/claim:
+        post:
+            summary: Lease own jobs for timeout plus five seconds or until round closes
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                limit:
+                                    type: integer
+                                    minimum: 1
+                                    maximum: 32
+                                    default: 1
+            responses:
+                '200':
+                    description: Earliest deadlines first. Empty when idle.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - jobs
+                                properties:
+                                    jobs:
+                                        type: array
+                                        items:
+                                            type: object
+                                            required:
+                                                - id
+                                                - monitor_id
+                                                - kind
+                                                - target
+                                                - timeout
+                                                - lease
+                                            properties:
+                                                id:
+                                                    type: string
+                                                    format: uuid
+                                                monitor_id:
+                                                    type: integer
+                                                kind:
+                                                    type: string
+                                                    enum:
+                                                        - http
+                                                        - tcp
+                                                        - tls
+                                                        - dns
+                                                        - icmp
+                                                target:
+                                                    type: string
+                                                    maxLength: 255
+                                                timeout:
+                                                    type: integer
+                                                    minimum: 1
+                                                    maximum: 60
+                                                method:
+                                                    type: string
+                                                    enum:
+                                                        - GET
+                                                        - HEAD
+                                                        - POST
+                                                expected:
+                                                    type: integer
+                                                    nullable: true
+                                                    minimum: 100
+                                                    maximum: 599
+                                                keyword:
+                                                    type: string
+                                                    nullable: true
+                                                    maxLength: 128
+                                                warning:
+                                                    type: integer
+                                                    minimum: 1
+                                                    maximum: 365
+                                                record:
+                                                    type: string
+                                                    enum:
+                                                        - ADDRESS
+                                                        - A
+                                                        - AAAA
+                                                        - CNAME
+                                                        - TXT
+                                                        - MX
+                                                lease:
+                                                    type: string
+                                                    format: uuid
+                                                redirects:
+                                                    type: boolean
+                                                    default: true
+                                                options:
+                                                    type: object
+                                                    nullable: true
+                                                    properties:
+                                                        headers:
+                                                            type: object
+                                                            maxProperties: 12
+                                                            additionalProperties:
+                                                                type: string
+                                                                maxLength: 512
+                                                        body:
+                                                            type: string
+                                                            nullable: true
+                                                            maxLength: 4096
+                                                        resolver:
+                                                            type: string
+                                                            nullable: true
+                                                            description: Numeric DNS server address, port 53
+                                                        answer:
+                                                            type: string
+                                                            nullable: true
+                                                            maxLength: 255
+                '401':
+                    $ref: '#/components/responses/Error'
+                '422':
+                    $ref: '#/components/responses/Error'
+                '429':
+                    $ref: '#/components/responses/Error'
+                '413':
+                    $ref: '#/components/responses/Error'
+                '415':
+                    $ref: '#/components/responses/Error'
+    /results:
+        post:
+            summary: Submit per-job results with globally unique IDs
+            description:
+                Invalid structure rejects the batch. Valid rows commit independently.
+                Replaying a committed result for the same lease returns accepted. A stale
+                or foreign lease returns rejected.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - results
+                            properties:
+                                results:
+                                    type: array
+                                    minItems: 1
+                                    maxItems: 32
+                                    items:
+                                        type: object
+                                        required:
+                                            - id
+                                            - lease
+                                            - result
+                                            - ok
+                                            - ms
+                                            - checked
+                                            - detail
+                                        properties:
+                                            id:
+                                                type: string
+                                                format: uuid
+                                            lease:
+                                                type: string
+                                                format: uuid
+                                            result:
+                                                type: string
+                                                format: uuid
+                                            ok:
+                                                type: boolean
+                                            ms:
+                                                type: integer
+                                                minimum: 0
+                                                maximum: 3600000
+                                            checked:
+                                                type: string
+                                                format: date-time
+                                            detail:
+                                                type: string
+                                                maxLength: 80
+                                                pattern: ^[A-Za-z0-9 ._-]+$
+                                            certificate_expiry:
+                                                type: string
+                                                nullable: true
+                                                format: date-time
+            responses:
+                '200':
+                    description: Status keyed by result UUID
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - status
+                                properties:
+                                    status:
+                                        type: object
+                                        additionalProperties:
+                                            type: string
+                                            enum:
+                                                - accepted
+                                                - rejected
+                '401':
+                    $ref: '#/components/responses/Error'
+                '422':
+                    $ref: '#/components/responses/Error'
+                '429':
+                    $ref: '#/components/responses/Error'
+                '413':
+                    $ref: '#/components/responses/Error'
+                '415':
+                    $ref: '#/components/responses/Error'
+components:
+    securitySchemes:
+        bearer:
+            type: http
+            scheme: bearer
+    responses:
+        Identity:
+            description: Authenticated agent
+            content:
+                application/json:
+                    schema:
+                        type: object
+                        required:
+                            - agent_id
+                            - version
+                        properties:
+                            agent_id:
+                                type: integer
+                            version:
+                                type: integer
+                                enum:
+                                    - 1
+        Error:
+            description: Unauthorized, validation failure or throttled
+            content:
+                application/json:
+                    schema:
+                        type: object
+                        properties:
+                            message:
+                                type: string
+                            errors:
+                                type: object

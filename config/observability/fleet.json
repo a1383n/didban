@@ -1,0 +1,260 @@
+{
+    "title": "Didban fleet",
+    "uid": "didban-fleet",
+    "schemaVersion": 39,
+    "refresh": "30s",
+    "panels": [
+        {
+            "type": "timeseries",
+            "title": "Active incidents",
+            "id": 1,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_active_incidents",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 0,
+                "y": 0,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Connected agents",
+            "id": 2,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_connected_agents",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 12,
+                "y": 0,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Workers",
+            "id": 3,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_workers",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 0,
+                "y": 7,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Buffered results",
+            "id": 4,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_buffered_results",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 12,
+                "y": 7,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Jobs completed",
+            "id": 5,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_jobs_completed",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 0,
+                "y": 14,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Jobs failed",
+            "id": 6,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_jobs_failed",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 12,
+                "y": 14,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Queue wait seconds",
+            "id": 7,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_queue_wait_seconds",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 0,
+                "y": 21,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Check duration ms",
+            "id": 8,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_check_duration_ms",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 12,
+                "y": 21,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Notifications delivered",
+            "id": 9,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_notifications_delivered",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 0,
+                "y": 28,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Notifications failed",
+            "id": 10,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_notifications_failed",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 12,
+                "y": 28,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Duplicate results",
+            "id": 11,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_duplicate_results",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 0,
+                "y": 35,
+                "w": 12,
+                "h": 7
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Reconnect attempts",
+            "id": 12,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "didban"
+            },
+            "targets": [
+                {
+                    "expr": "didban_reconnect_attempts",
+                    "refId": "A"
+                }
+            ],
+            "gridPos": {
+                "x": 12,
+                "y": 35,
+                "w": 12,
+                "h": 7
+            }
+        }
+    ]
+}

@@ -1,0 +1,76 @@
+x-app: &app
+    image: didban:local
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+        APP_ENV: production
+        APP_DEBUG: 'false'
+        LOG_CHANNEL: stderr
+        DB_CONNECTION: mariadb
+        DB_HOST: mariadb
+        DB_PORT: 3306
+        DB_DATABASE: didban
+        DB_USERNAME: didban
+        DB_PASSWORD: ${DB_PASSWORD:?Set a database password}
+        REDIS_HOST: redis
+        CACHE_STORE: redis
+        QUEUE_CONNECTION: redis
+        DIDBAN_METRICS_TOKEN: ${DIDBAN_METRICS_TOKEN:-}
+        REVERB_PUBLIC_PORT: ${REVERB_PUBLIC_PORT:-8081}
+        BROADCAST_CONNECTION: reverb
+        REVERB_HOST: reverb
+        REVERB_PORT: 8081
+        REVERB_SCHEME: http
+        REVERB_APP_ID: didban
+        REVERB_APP_KEY: ${REVERB_APP_KEY:?Set Reverb key}
+        REVERB_APP_SECRET: ${REVERB_APP_SECRET:?Set Reverb secret}
+    depends_on:
+        mariadb:
+            condition: service_healthy
+        redis:
+            condition: service_healthy
+services:
+    web:
+        <<: *app
+        ports: ['127.0.0.1:8080:80']
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', 'http://localhost/up']
+            interval: 15s
+    horizon:
+        <<: *app
+        user: www-data
+        command: php artisan horizon
+        stop_grace_period: 70s
+    reverb:
+        <<: *app
+        user: www-data
+        command: php artisan reverb:start --host=0.0.0.0 --port=8081
+        ports: ['127.0.0.1:8081:8081']
+    scheduler:
+        <<: *app
+        user: www-data
+        command: php artisan schedule:work
+    mariadb:
+        image: mariadb:11.4
+        restart: unless-stopped
+        environment:
+            MARIADB_DATABASE: didban
+            MARIADB_USER: didban
+            MARIADB_RANDOM_ROOT_PASSWORD: '1'
+            MARIADB_PASSWORD: ${DB_PASSWORD:?Set a database password}
+        volumes: [mysql-data:/var/lib/mysql]
+        healthcheck:
+            test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+            interval: 5s
+    redis:
+        image: redis:7-alpine
+        restart: unless-stopped
+        command: redis-server --appendonly yes
+        volumes: [queue:/data]
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 5s
+volumes:
+    mysql-data:
+    queue:

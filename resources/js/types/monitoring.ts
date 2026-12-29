@@ -1,0 +1,30 @@
+export type Row = { id: number; name: string; region: string };
+export type Monitor = Row & {
+    description: string;
+    policy: string;
+    period: number;
+    timeout: number;
+    failures: number;
+    recoveries: number;
+    public: boolean;
+    redirects: boolean;
+    method: string;
+    keyword: string;
+    expected: number;
+    warning: number;
+    record: string;
+    target: string;
+    kind: string;
+    state: string;
+    enabled: boolean;
+    maintenance: string;
+};
+export type Check = Row & {
+    agent: string;
+    certificate_expiry: string;
+    monitor_id: number;
+    ok: boolean;
+    ms: number;
+    checked: string;
+    detail: string;
+};
